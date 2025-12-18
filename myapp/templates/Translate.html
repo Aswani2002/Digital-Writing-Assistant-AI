@@ -1,0 +1,581 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Translator{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'assets/css/style1.css' %}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+<!-- Text Color Styling -->
+<style>
+    /* Input and output text areas */
+    textarea {
+        color: #1a1a1a !important;
+        background-color: #ffffff !important;
+    }
+
+    textarea::placeholder {
+        color: #666666 !important;
+    }
+
+    /* Select dropdowns */
+    select {
+        color: #1a1a1a !important;
+        background-color: #ffffff !important;
+    }
+
+    /* Container and heading text */
+    .container h1 {
+        color: #2c3e50 !important;
+    }
+
+    .container {
+        color: #1a1a1a !important;
+    }
+
+    /* Button text */
+    button {
+        color: #ffffff !important;
+    }
+
+    /* Modal text */
+    .modal-content h2 {
+        color: #2c3e50 !important;
+    }
+
+    .form-group label {
+        color: #555555 !important;
+    }
+
+    .form-group input {
+        color: #1a1a1a !important;
+    }
+
+    /* Microphone and Speaker Button Styling */
+    #startSpeech {
+        background-color: #FF6B6B !important;
+        color: #ffffff !important;
+        border: 2px solid #FF5252 !important;
+    }
+
+    #startSpeech:hover {
+        background-color: #FF5252 !important;
+        transform: scale(1.1);
+    }
+
+    #startSpeech.listening {
+        background-color: #FF4444 !important;
+        animation: pulse 0.6s infinite;
+    }
+
+    #speakOutput {
+        background-color: #4ECDC4 !important;
+        color: #ffffff !important;
+        border: 2px solid #3DBBB2 !important;
+    }
+
+    #speakOutput:hover {
+        background-color: #3DBBB2 !important;
+        transform: scale(1.1);
+    }
+
+    #speakOutput.speaking {
+        background-color: #2BA89F !important;
+        animation: pulse 0.6s infinite;
+    }
+
+    /* Pulse animation for active speech */
+    @keyframes pulse {
+        0% {
+            box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.7);
+        }
+
+        70% {
+            box-shadow: 0 0 0 10px rgba(255, 107, 107, 0);
+        }
+
+        100% {
+            box-shadow: 0 0 0 0 rgba(255, 107, 107, 0);
+        }
+    }
+
+    #speakOutput.speaking {
+        box-shadow: 0 0 0 0 rgba(78, 205, 196, 0.7);
+    }
+
+    @keyframes speakerPulse {
+        0% {
+            box-shadow: 0 0 0 0 rgba(78, 205, 196, 0.7);
+        }
+
+        70% {
+            box-shadow: 0 0 0 10px rgba(78, 205, 196, 0);
+        }
+
+        100% {
+            box-shadow: 0 0 0 0 rgba(78, 205, 196, 0);
+        }
+    }
+
+    /* Speech button icon color */
+    .speech-btn i {
+        color: #ffffff !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Add signup form modal -->
+<div class="modal-overlay" id="signupModal">
+    <div class="modal-content">
+        <form class="signup-form">
+            <h2>Create Account</h2>
+            <span class="close-btn">&times;</span>
+            <div class="form-group">
+                <input type="text" id="fullname" required>
+                <label for="fullname">Full Name</label>
+            </div>
+            <div class="form-group">
+                <input type="email" id="email" required>
+                <label for="email">Email</label>
+            </div>
+            <div class="form-group">
+                <input type="password" id="password" required>
+                <label for="password">Password</label>
+            </div>
+            <div class="form-group">
+                <input type="password" id="confirmPassword" required>
+                <label for="confirmPassword">Confirm Password</label>
+            </div>
+            <button type="submit" class="submit-btn">Create Account</button>
+        </form>
+    </div>
+</div>
+
+<div class="auth-buttons">
+    <button class="signin-btn" style="display:none;">Sign In</button>
+    <button class="signup-btn" style="display:none;">Sign Up</button>
+</div>
+
+<div class="container-fluid">
+    <h1>Multilingual Language Translator</h1>
+
+    <div class="translator"
+        style="display:flex;flex-direction:row;text-align:center;justify-content:center;align-items:center;gap:20px;">
+
+        <div class="text-input"
+            style='display:flex;flex-direction:start;gap:15px;position:relative;animation:float 6s ease-in-out infinite; width:45%;'>
+            <div class="input-controls">
+                <span class="direction-indicator"></span>
+                <textarea id="inputText" placeholder="Enter text to translate..."></textarea>
+                <button id="startSpeech" class="speech-btn" title="Start Speech Recognition">
+                    <i class="fas fa-microphone"></i>
+                </button>
+            </div>
+
+            <select id="sourceLanguage">
+                <option value="en">1. English</option>
+                <optgroup label="Indian Languages">
+                    <option value="hi">2. Hindi</option>
+                    <option value="bn">3. Bengali</option>
+                    <option value="te">4. Telugu</option>
+                    <option value="mr">5. Marathi</option>
+                    <option value="ta">6. Tamil</option>
+                    <option value="gu">7. Gujarati</option>
+                    <option value="kn">8. Kannada</option>
+                    <option value="ml">9. Malayalam</option>
+                    <option value="pa">10. Punjabi</option>
+                    <option value="or">11. Odia</option>
+                    <option value="as">12. Assamese</option>
+                    <option value="sd">13. Sindhi</option>
+                    <option value="ur">14. Urdu</option>
+                    <option value="sa">15. Sanskrit</option>
+                    <option value="ks">16. Kashmiri</option>
+                    <option value="ne">17. Nepali</option>
+                    <option value="doi">18. Dogri</option>
+                    <option value="kok">19. Konkani</option>
+                    <option value="mai">20. Maithili</option>
+                    <option value="mni">21. Manipuri</option>
+                    <option value="brx">22. Bodo</option>
+                    <option value="sat">23. Santali</option>
+                </optgroup>
+                <optgroup label="European Languages">
+                    <option value="es">24. Spanish</option>
+                    <option value="fr">25. French</option>
+                    <option value="de">26. German</option>
+                    <option value="it">27. Italian</option>
+                    <option value="pt">28. Portuguese</option>
+                    <option value="ru">29. Russian</option>
+                    <option value="nl">30. Dutch</option>
+                    <option value="el">31. Greek</option>
+                    <option value="pl">32. Polish</option>
+                </optgroup>
+                <optgroup label="Asian Languages">
+                    <option value="zh">33. Chinese (Simplified)</option>
+                    <option value="zh-TW">34. Chinese (Traditional)</option>
+                    <option value="ja">35. Japanese</option>
+                    <option value="ko">36. Korean</option>
+                    <option value="th">37. Thai</option>
+                    <option value="vi">38. Vietnamese</option>
+                    <option value="id">39. Indonesian</option>
+                </optgroup>
+                <optgroup label="Middle Eastern">
+                    <option value="ar">40. Arabic</option>
+                    <option value="fa">41. Persian</option>
+                    <option value="he">42. Hebrew</option>
+                    <option value="tr">43. Turkish</option>
+                </optgroup>
+            </select>
+        </div>
+
+        <div class="translate-controls" style="display:inline;">
+            <button id="translateBtn">Translate</button>
+            <button id="swapLanguages" style="margin-top:15px;" title="Swap Languages">
+                <i class="fas fa-exchange-alt"></i>
+            </button>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:15px;position:relative;animation:float 6s ease-in-out infinite; width:45%;"
+            class="text-output">
+            <div class="output-controls">
+                <span class="direction-indicator"></span>
+                <textarea id="outputText" readonly></textarea>
+                <button id="speakOutput" class="speech-btn" title="Listen">
+                    <i class="fas fa-volume-up"></i>
+                </button>
+            </div>
+
+            <select id="targetLanguage">
+                <optgroup label="Indian Languages">
+                    <option value="hi">1. Hindi</option>
+                    <option value="bn">2. Bengali</option>
+                    <option value="te">3. Telugu</option>
+                    <option value="mr">4. Marathi</option>
+                    <option value="ta">5. Tamil</option>
+                    <option value="gu">6. Gujarati</option>
+                    <option value="kn">7. Kannada</option>
+                    <option value="ml">8. Malayalam</option>
+                    <option value="pa">9. Punjabi</option>
+                    <option value="or">10. Odia</option>
+                    <option value="as">11. Assamese</option>
+                    <option value="sd">12. Sindhi</option>
+                    <option value="ur">13. Urdu</option>
+                    <option value="sa">14. Sanskrit</option>
+                    <option value="ks">15. Kashmiri</option>
+                    <option value="ne">16. Nepali</option>
+                    <option value="doi">17. Dogri</option>
+                    <option value="kok">18. Konkani</option>
+                    <option value="mai">19. Maithili</option>
+                    <option value="mni">20. Manipuri</option>
+                    <option value="brx">21. Bodo</option>
+                    <option value="sat">22. Santali</option>
+                </optgroup>
+                <optgroup label="European Languages">
+                    <option value="es">23. Spanish</option>
+                    <option value="fr">24. French</option>
+                    <option value="de">25. German</option>
+                    <option value="it">26. Italian</option>
+                    <option value="pt">27. Portuguese</option>
+                    <option value="ru">28. Russian</option>
+                    <option value="nl">29. Dutch</option>
+                    <option value="el">30. Greek</option>
+                    <option value="pl">31. Polish</option>
+                </optgroup>
+                <optgroup label="Asian Languages">
+                    <option value="zh">32. Chinese (Simplified)</option>
+                    <option value="zh-TW">33. Chinese (Traditional)</option>
+                    <option value="ja">34. Japanese</option>
+                    <option value="ko">35. Korean</option>
+                    <option value="th">36. Thai</option>
+                    <option value="vi">37. Vietnamese</option>
+                    <option value="id">38. Indonesian</option>
+                </optgroup>
+                <optgroup label="Middle Eastern">
+                    <option value="ar">39. Arabic</option>
+                    <option value="fa">40. Persian</option>
+                    <option value="he">41. Hebrew</option>
+                    <option value="tr">42. Turkish</option>
+                </optgroup>
+                <option value="en">43. English</option>
+            </select>
+        </div>
+
+    </div>
+</div>
+
+<div id="debugStatus" style="text-align: center; margin-top: 10px; color: #666;"></div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const debugStatus = document.getElementById('debugStatus');
+        const translateBtn = document.getElementById('translateBtn');
+        const startSpeech = document.getElementById('startSpeech');
+        const speakOutput = document.getElementById('speakOutput');
+        const inputText = document.getElementById('inputText');
+        const outputText = document.getElementById('outputText');
+        const sourceLanguage = document.getElementById('sourceLanguage');
+        const targetLanguage = document.getElementById('targetLanguage');
+
+        // Create log element if it doesn't exist
+        let logElement = document.getElementById('debugLog');
+        if (!logElement && debugStatus) {
+            logElement = document.createElement('div');
+            logElement.id = 'debugLog';
+            debugStatus.insertBefore(logElement, debugStatus.firstChild);
+        }
+
+        function log(msg, isError = false) {
+            console.log(msg);
+            if (logElement) {
+                logElement.textContent = msg;
+                logElement.style.color = isError ? 'red' : 'green';
+            }
+        }
+
+        log("Translator and Speech scripts loaded.");
+
+        // --- SPEECH RECOGNITION SETUP ---
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let recognition = null;
+        let isListening = false;
+
+        if (SpeechRecognition) {
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+
+            recognition.onstart = () => {
+                isListening = true;
+                if (startSpeech) startSpeech.classList.add('listening');
+                log("Listening... Speak now.");
+            };
+
+            recognition.onend = () => {
+                isListening = false;
+                if (startSpeech) startSpeech.classList.remove('listening');
+                log("Stopped listening.");
+            };
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                if (inputText) {
+                    inputText.value = transcript;
+                    log("Microphone: " + transcript);
+                    // Optional: Auto-translate
+                    if (translateBtn) translateBtn.click();
+                }
+            };
+
+            recognition.onerror = (event) => {
+                isListening = false;
+                if (startSpeech) startSpeech.classList.remove('listening');
+                log("Microphone Error: " + event.error, true);
+                if (event.error === 'not-allowed') {
+                    alert("Microphone access denied. Please allow permission.");
+                }
+            };
+
+            if (startSpeech) {
+                startSpeech.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    if (!recognition) return;
+
+                    if (isListening) {
+                        recognition.stop();
+                    } else {
+                        recognition.lang = sourceLanguage ? sourceLanguage.value : 'en-US';
+                        try {
+                            recognition.start();
+                        } catch (err) {
+                            log("Error starting mic: " + err.message, true);
+                        }
+                    }
+                });
+            }
+        } else {
+            log("Speech Recognition not supported in this browser.", true);
+            if (startSpeech) startSpeech.style.display = 'none';
+        }
+
+
+        // --- SPEECH SYNTHESIS (SPEAKER) SETUP ---
+        const synth = window.speechSynthesis;
+        let isSpeaking = false;
+        let voices = [];
+        let globalUtterance = null; // Prevent Garbage Collection bug
+
+        function loadVoices() {
+            voices = synth.getVoices();
+            log("Voices loaded: " + voices.length);
+            // Debug: List first few voices
+            if (voices.length > 0) {
+                console.log("First voice:", voices[0].name, voices[0].lang);
+            } else {
+                log("Warning: No voices found. Edge might need a page reload or updated permissions.", true);
+            }
+        }
+
+        if (synth) {
+            setTimeout(loadVoices, 500); // Initial kick
+            if (synth.onvoiceschanged !== undefined) {
+                synth.onvoiceschanged = loadVoices;
+            }
+        }
+
+
+
+        if (speakOutput) {
+            speakOutput.addEventListener('click', (e) => {
+                e.preventDefault();
+                const text = outputText ? outputText.value : '';
+                const lang = targetLanguage ? targetLanguage.value : 'en-US';
+
+                // Debug Popup to confirm click and data
+                // alert("Debug: Clicked!\nText: " + text + "\nLang: " + lang); 
+
+                speakText(text, lang);
+            });
+        }
+
+
+        function speakText(text, lang) {
+            log("Attempting to speak: " + (text ? text.substring(0, 20) + "..." : "Empty"));
+
+            // Re-enabling cancel because Test Audio uses it and works
+            synth.cancel();
+
+            if (!text || text.trim() === '') {
+                log("No text to speak.", true);
+                alert("Please translate text first!");
+                return;
+            }
+
+            if (voices.length === 0) {
+                log("Voices empty, reloading...");
+                loadVoices();
+            }
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = lang || 'en-US';
+            utterance.volume = 1.0;
+            utterance.rate = 1.0;
+
+            // Prevent GC
+            globalUtterance = utterance;
+
+            // SIMPLIFICATION: We are NOT setting utterance.voice explicitly.
+            // "Test Audio" works without it, so we let the browser pick the best voice for the lang.
+            /*
+            let voice = voices.find(v => v.lang === ...);
+            if (voice) utterance.voice = voice;
+            */
+            log("Using browser default voice for lang: " + utterance.lang);
+
+            utterance.onstart = () => {
+                isSpeaking = true;
+                log("Speaking event started...");
+                if (speakOutput) speakOutput.classList.add('speaking');
+            };
+
+            utterance.onend = () => {
+                isSpeaking = false;
+                log("Speaking event ended.");
+                if (speakOutput) speakOutput.classList.remove('speaking');
+            };
+
+            utterance.onerror = (e) => {
+                isSpeaking = false;
+                log("Speaker Error: " + e.error, true);
+                if (speakOutput) speakOutput.classList.remove('speaking');
+            };
+
+            console.log("Speaking utterance:", utterance);
+            synth.speak(utterance);
+        }
+
+
+        // --- TRANSLATION LOGIC ---
+        if (translateBtn) {
+            // Remove any existing listeners by cloning
+            const newBtn = translateBtn.cloneNode(true);
+            translateBtn.parentNode.replaceChild(newBtn, translateBtn);
+
+            newBtn.addEventListener('click', async function (e) {
+                e.preventDefault();
+                log("Translation started...");
+
+                if (!inputText || !inputText.value.trim()) {
+                    log("Please enter text to translate.", true);
+                    alert("Please enter text to translate");
+                    return;
+                }
+
+                newBtn.disabled = true;
+                const originalText = newBtn.textContent;
+                newBtn.textContent = 'Translating...';
+
+                try {
+                    // Get CSRF Token
+                    let cookieValue = null;
+                    if (document.cookie && document.cookie !== '') {
+                        const cookies = document.cookie.split(';');
+                        for (let i = 0; i < cookies.length; i++) {
+                            const cookie = cookies[i].trim();
+                            if (cookie.substring(0, 'csrftoken'.length + 1) === ('csrftoken' + '=')) {
+                                cookieValue = decodeURIComponent(cookie.substring('csrftoken'.length + 1));
+                                break;
+                            }
+                        }
+                    }
+                    const csrftoken = cookieValue;
+
+                    if (!csrftoken) throw new Error("CSRF Token missing");
+
+                    const response = await fetch('/translate/', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': csrftoken,
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        body: JSON.stringify({
+                            source_text: inputText.value,
+                            src_lang: sourceLanguage.value,
+                            dest_lang: targetLanguage.value
+                        })
+                    });
+
+                    if (!response.ok) {
+                        const errText = await response.text();
+                        throw new Error(`Server Error: ${response.status} - ${errText.substring(0, 50)}`);
+                    }
+
+                    const data = await response.json();
+
+                    if (data.status === 'success') {
+                        outputText.value = data.translated_text;
+                        log("Translation successful!");
+                    } else {
+                        throw new Error(data.message || 'Unknown error');
+                    }
+
+                } catch (error) {
+                    console.error(error);
+                    log("Error: " + error.message, true);
+                    alert("Translation Error: " + error.message);
+                } finally {
+                    newBtn.disabled = false;
+                    newBtn.textContent = originalText;
+                }
+            });
+        } else {
+            log("Error: Translate button not found in DOM", true);
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% load static %}
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Confirm Delete</title>
+  <link href="{% static 'assets1/css/bootstrap.min.css' %}" rel="stylesheet">
+</head>
+<body class="p-4">
+  <div class="container">
+    <h3>Delete user</h3>
+    <p>Are you sure you want to delete <strong>{{ u.first_name }} {{ u.last_name }}</strong> ({{ u.email }})?</p>
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">Yes, delete</button>
+      <a href="{% url 'index' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+  </div>
+</body>
+</html>

@@ -1,0 +1,235 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>{% block title %}Tools{% endblock %}</title>
+
+  <!-- Global CSS -->
+  <link rel="stylesheet" href="{% static 'assets/css/vendors/bootstrap.css' %}">
+  <link rel="stylesheet" href="{% static 'assets/css/style.css' %}">
+  <link rel="stylesheet" href="{% static 'assets/css/responsive.css' %}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+  {% comment %}
+  <link rel="stylesheet" href="{% static 'assets/css/plagiarism.css' %}"> {% endcomment %}
+
+  <!-- copied -->
+
+
+  {% block extra_css %}{% endblock %}
+
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", sans-serif;
+      background: #f5f6fa;
+    }
+
+    .sidebar-wrapper {
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 260px;
+      background: #ffffff;
+      border-right: 1px solid #e5e7eb;
+      overflow-y: auto;
+      padding: 20px 12px;
+      box-shadow: 2px 0 15px rgba(0, 0, 0, 0.05);
+      z-index: 1000;
+    }
+
+    .main-content {
+      margin-left: 260px;
+      padding: 25px;
+    }
+
+    @media (max-width: 800px) {
+      .sidebar-wrapper {
+        width: 220px;
+      }
+
+      .main-content {
+        margin-left: 220px;
+      }
+    }
+
+    .sidebar-wrapper ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .sidebar-wrapper ul li {
+      margin-bottom: 12px;
+    }
+
+    .sidebar-wrapper a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 500;
+      color: #374151;
+      text-decoration: none;
+      border-radius: 8px;
+      transition: 0.25s ease-in-out;
+    }
+
+    .sidebar-wrapper a:hover {
+      background: #e9f5ff;
+      color: #1a2635;
+      transform: translateX(5px);
+    }
+
+    .sidebar-wrapper a.active {
+      background: #2c4e39ff;
+      color: white !important;
+      font-weight: 600;
+    }
+
+    .sidebar-wrapper a.active i {
+      color: white !important;
+    }
+
+    
+  </style>
+</head>
+
+<body>
+  <!-- Page Wrapper -->
+  <div class="page-wrapper compact-wrapper" id="pageWrapper">
+
+    <!-- PAGE HEADER (Moved from index.html) -->
+    <div class="page-header"
+      style="margin-left: 260px; width: calc(100% - 260px); background-color: #ffffff; z-index: 9;">
+      <div class="header-wrapper row m-0">
+
+        <!-- SEARCH BAR -->
+        <form class="col-sm-4 form-inline search-full d-none d-xl-block" action="#" method="get">
+          <div class="form-group">
+            <div class="Typeahead Typeahead--twitterUsers">
+              <div class="u-posRelative">
+                {% comment %} <input class="demo-input Typeahead-input form-control-plaintext w-100" type="text"
+                  placeholder="Type to Search ..">
+                <svg class="search-bg svg-color">
+                  <use href="{% static 'assets/svg/icon-sprite.svg' %}#search"></use>
+                </svg> {% endcomment %}
+              </div>
+            </div>
+          </div>
+        </form>
+
+        <!-- RIGHT NAV ITEMS -->
+        <div class="nav-right col-xl-8 col-lg-12 col-auto pull-right right-header p-0">
+          <ul class="nav-menus">
+
+            <!-- Mobile Search -->
+            <li class="serchinput">
+              <div class="serchbox">
+                <svg>
+                  <use href="{% static 'assets/svg/icon-sprite.svg' %}#search"></use>
+                </svg>
+              </div>
+              <div class="form-group search-form">
+                <input type="text" placeholder="Search here...">
+              </div>
+            </li>
+
+            <!-- Dark/Light Mode -->
+            <li>
+              <div class="mode">
+                <svg class="for-dark">
+                  <use href="{% static 'assets/svg/icon-sprite.svg' %}#moon"></use>
+                </svg>
+                <svg class="for-light">
+                  <use href="{% static 'assets/svg/icon-sprite.svg' %}#Sun"></use>
+                </svg>
+              </div>
+            </li>
+
+            <!-- Language Dropdown -->
+
+            <!-- PROFILE + LOGOUT -->
+            <li class="profile-nav onhover-dropdown pe-0 py-0">
+              <div class="d-flex align-items-center profile-media">
+                <img class="b-r-25" src="{% static 'assets/images/dashboard/oip1.png' %}" alt="">
+                <div class="flex-grow-1 user">
+                  <span>{{ request.user.username|title }}</span>
+                </div>
+              </div>
+              <ul class="profile-dropdown onhover-show-div">
+                <li><a href="#"><i data-feather="user"></i> Account</a></li>
+                <li><a class="Logout" href="{% url 'logout' %}">Log Out</a></li>
+              </ul>
+            </li>
+
+          </ul>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar-wrapper" id="sidebar">
+      <nav>
+        <ul>
+
+          <li>
+            <a href="{% url 'index' %}" class="{% if '/index' in request.path %}active{% endif %}">
+              <i class="fas fa-home"></i> Home
+            </a>
+          </li>
+
+          <li>
+            <a href="{% url 'plagiarism' %}" class="{% if '/plagiarism' in request.path %}active{% endif %}">
+              <i class="fas fa-file-alt"></i> Plagiarism
+            </a>
+          </li>
+
+          <li>
+            <a href="{% url 'translate' %}" class="{% if '/translate' in request.path %}active{% endif %}">
+              <i class="fas fa-language"></i> Translate
+            </a>
+          </li>
+
+
+
+          <li>
+            <a href="{% url 'paraphraser' %}" class="{% if '/paraphraser' in request.path %}active{% endif %}">
+              <i class="fas fa-sync-alt"></i> Paraphraser
+            </a>
+          </li>
+          <li>
+            <a href="{% url 'feedback' %}" class="{% if '/feedback' in request.path %}active{% endif %}">
+              <i class="fas fa-sync-alt"></i> Feedback
+            </a>
+          </li>
+          <li>
+            <a href="{% url 'summarizer:index' %}" class="{% if '/summarizer' in request.path %}active{% endif %}">
+              <i class="fas fa-align-left"></i> Summarizer
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+
+    <!-- Content Area -->
+    <div class="main-content">
+      {% block content %}{% endblock %}
+    </div>
+
+    <!-- Global JS -->
+    <script src="{% static 'assets/js/bootstrap/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'assets/js/script.js' %}"></script>
+
+    <!-- Page specific JS -->
+    {% block extra_js %}{% endblock %}
+
+</body>
+
+</html>

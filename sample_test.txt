@@ -1,0 +1,16 @@
+The quick brown fox jumps over the lazy dog. This is a sample document for testing plagiarism detection.
+
+In today's digital world, content originality is crucial. Many students and professionals need tools to check if their work is unique or contains plagiarized content. Plagiarism checkers help identify similarities between documents and sources available on the internet.
+
+This document serves as a reference text for comparison. You can use it to test how the plagiarism detection system identifies matching content between two texts.
+
+Key features of a good plagiarism detector:
+1. Fast processing and quick results
+2. High accuracy in detecting copied content
+3. Support for multiple file formats (PDF, DOCX, TXT)
+4. Detailed reports showing matched passages
+5. User-friendly interface
+
+Testing plagiarism detection tools is important to ensure they work correctly before deploying them in production environments. This sample file provides enough content to generate meaningful similarity scores when compared against other texts.
+
+Remember that plagiarism is a serious academic and professional offense. Always cite your sources properly and ensure your work is original.

@@ -1,0 +1,228 @@
+﻿{% extends "base.html" %}
+{% load static %}
+
+{% block title %}EduAI Tool{% endblock %}
+
+{% block extra_css %}
+<style>
+/* =========================================================
+   FULL PAGE BACKGROUND (SAFE + RELIABLE)
+   ========================================================= */
+
+.page-bg {
+    min-height: 100vh;
+    background:
+        linear-gradient(
+            rgba(245, 246, 250, 0.2),
+            rgba(245,246,250,0.90)
+        ),
+        url("{% static 'assets/images/bot.jpg' %}")
+        center / cover no-repeat fixed;
+}
+
+/* =========================================================
+   HERO SECTION
+   ========================================================= */
+
+.hero {
+    position: relative;
+    padding: 110px 20px 90px;
+    text-align: center;
+    color: #016427ff;
+}
+
+.hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(
+            rgba(255,255,255,0.70),
+            rgba(255,255,255,0.85)
+        );
+    z-index: -1;
+}
+
+.hero h1 {
+    font-size: 3rem;
+    font-weight: 800;
+    margin-bottom: 1rem;
+    color: #1e3b2dff;
+}
+
+.hero p {
+    font-size: 1.1rem;
+    color: #476957ff;
+    max-width: 740px;
+    margin: auto;
+    line-height: 1.7;
+}
+
+.hero .cta-btn {
+    margin-top: 2rem;
+    padding: 14px 36px;
+    font-size: 1rem;
+    font-weight: 700;
+    background: #245f5b;
+    color: #ffffff;
+    border-radius: 14px;
+    text-decoration: none;
+    display: inline-block;
+    transition: 0.25s ease;
+}
+
+.hero .cta-btn:hover {
+    background: #1e4f4b;
+    transform: translateY(-2px);
+}
+
+/* =========================================================
+   FEATURES SECTION
+   ========================================================= */
+
+.features {
+    padding: 60px 0 100px;
+}
+
+.section-title {
+    text-align: center;
+    margin-bottom: 3rem;
+}
+
+.section-title h2 {
+    font-weight: 800;
+    color: #0f172a;
+}
+
+.section-title p {
+    color: #64748b;
+    max-width: 700px;
+    margin: auto;
+}
+
+.feature-card {
+    background: rgba(255,255,255,0.95);
+    border-radius: 18px;
+    padding: 30px;
+    text-align: center;
+    height: 100%;
+    box-shadow: 0 12px 35px rgba(0,0,0,0.08);
+    transition: 0.3s ease;
+}
+
+.feature-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.14);
+}
+
+.feature-card i {
+    font-size: 2.2rem;
+    color: #245f5b;
+    margin-bottom: 1rem;
+}
+
+.feature-card h4 {
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.feature-card p {
+    color: #005624ff;
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+/* =========================================================
+   SIDEBAR POLISH
+   ========================================================= */
+
+.sidebar-wrapper {
+    background: linear-gradient(180deg, #ffffff, #f8fafc);
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 768px) {
+    .hero h1 {
+        font-size: 2.2rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-bg">
+
+    <!-- ================= HERO ================= -->
+    <section class="hero">
+        <h1>Welcome to EduAI Tool</h1>
+        
+        <a href="{% url 'plagiarism' %}" class="cta-btn">
+            Get Started
+        </a>
+    </section>
+
+    <!-- ================= FEATURES ================= -->
+    <section class="features">
+        <div class="container">
+
+            <div class="section-title">
+                <h2>AI-Powered Solutions for Everyday Learning</h2>
+                <p>
+                    Check plagiarism, summarize documents, paraphrase content,
+                    translate languages, and improve writing — all in one place.
+                </p>
+            </div>
+
+            <div class="row g-4 justify-content-center">
+
+                <div class="col-md-3 col-sm-6">
+                    <div class="feature-card">
+                        <i class="fas fa-file-alt"></i>
+                        <h4>Plagiarism Checker</h4>
+                        <p>Ensure originality and academic integrity in seconds.</p>
+                    </div>
+                </div>
+
+                <div class="col-md-3 col-sm-6">
+                    <div class="feature-card">
+                        <i class="fas fa-align-left"></i>
+                        <h4>Text Summarizer</h4>
+                        <p>Convert long documents into clear, concise summaries.</p>
+                    </div>
+                </div>
+
+                <div class="col-md-3 col-sm-6">
+                    <div class="feature-card">
+                        <i class="fas fa-sync-alt"></i>
+                        <h4>Paraphraser</h4>
+                        <p>Rewrite content naturally while preserving meaning.</p>
+                    </div>
+                </div>
+
+                <div class="col-md-3 col-sm-6">
+                    <div class="feature-card">
+                        <i class="fas fa-language"></i>
+                        <h4>Translator</h4>
+                        <p>Translate text accurately across multiple languages.</p>
+                    </div>
+                </div>
+
+                <div class="col-md-3 col-sm-6">
+                    <div class="feature-card">
+                        <i class="fas fa-comments"></i>
+                        <h4>Feedback Assistant</h4>
+                        <p>Improve clarity, tone, and structure instantly.</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+</div>
+
+{% endblock %}

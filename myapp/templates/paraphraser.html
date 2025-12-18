@@ -1,0 +1,249 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+/* ---------- Force Reset ---------- */
+.paraphrase-grid,
+.card,
+textarea,
+select,
+input,
+button {
+    box-sizing: border-box !important;
+}
+
+/* ---------- Layout ---------- */
+.paraphrase-grid {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 2rem !important;
+    align-items: stretch !important;
+}
+
+/* ---------- Card ---------- */
+.card {
+    background: #ffffff !important;
+    border: 1px solid #e5e7eb !important;
+    border-radius: 16px !important;
+    padding: 1.5rem !important;
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100% !important;
+}
+
+/* ---------- Labels ---------- */
+.card label {
+    font-weight: 600 !important;
+    margin-bottom: 6px !important;
+    color: #111827 !important;
+}
+
+/* ---------- Inputs ---------- */
+select,
+input[type="file"],
+textarea {
+    width: 100% !important;
+    padding: 12px !important;
+    border-radius: 10px !important;
+    border: 1px solid #d1d5db !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+    font-size: 14px !important;
+}
+
+/* ---------- Textarea ---------- */
+textarea {
+    min-height: 260px !important;
+    resize: none !important;
+}
+
+/* ---------- Output ---------- */
+.output-area {
+    flex: 1 !important;
+    padding: 16px !important;
+    border-radius: 12px !important;
+    border: 1px solid #d1d5db !important;
+    background: #f9fafb !important;
+    color: #111827 !important;
+    overflow-y: auto !important;
+    line-height: 1.6 !important;
+}
+
+/* ---------- Button ---------- */
+.btn-primary {
+    margin-top: auto !important;
+    padding: 14px !important;
+    border-radius: 12px !important;
+    background: #245f5b !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+    border: none !important;
+    cursor: pointer !important;
+}
+/* ---------- Loading Overlay ---------- */
+#loadingOverlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+
+.spinner {
+    width: 50px;
+    height: 50px;
+    border: 5px solid #f3f3f3;
+    border-top: 5px solid var(--primary);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+    .paraphrase-grid {
+        grid-template-columns: 1fr;
+    }
+
+    textarea {
+        min-height: 220px;
+    }
+}
+/* ---------- Clean Placeholder ---------- */
+.output-area .placeholder {
+    background: none !important;
+    color: #9ca3af !important;
+    font-style: italic;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: block;
+}
+
+
+</style>
+<br>
+<br>
+<br>
+
+<div class="page-wrapper">
+
+    <!-- Header -->
+    <div class="header" style="text-align: center; margin-bottom: 2rem;">
+        <h2>Transform Your Text</h2>
+        <p>Select a tone and let AI rewrite your content instantly.</p>
+    </div>
+
+    <!-- Grid -->
+    <div class="paraphrase-grid">
+
+        <!-- Input -->
+        <div class="card">
+            <form method="post" id="paraphraseForm" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <div>
+                    <label for="tone">Tone</label>
+                    <select name="tone" id="tone">
+                        {% for tone in tones %}
+                        <option value="{{ tone|lower }}" {% if selected_tone == tone|lower %}selected{% endif %}>
+                            {{ tone }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label for="file">Upload File (Text, Doc, PDF)</label>
+                    <input type="file" name="file" id="file" accept=".txt,.docx,.pdf">
+                </div>
+
+                <div style="flex: 1; display: flex; flex-direction: column;">
+                    <label for="text">Input Text</label>
+                    <textarea name="text" id="text"
+                        placeholder="Paste text or upload a file...">{{ input_text }}</textarea>
+                </div>
+
+                <button type="submit" class="btn-primary" id="submitBtn">
+                    <span>Paraphrase It</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                        <path d="M5 12H19M19 12L12 5M19 12L12 19"
+                              stroke="currentColor" stroke-width="2"
+                              stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+            </form>
+        </div>
+
+        <!-- Output -->
+        <div class="card">
+            <label>Paraphrased Output</label>
+            <div class="output-area">
+                {% if result %}
+                    {{ result|linebreaks }}
+                {% elif error %}
+                    <span style="color: var(--error);">{{ error }}</span>
+                {% else %}
+                    <div class="placeholder">Your paraphrased text will appear here...</div>
+
+                {% endif %}
+            </div>
+
+            {% if result %}
+            <div class="output-actions">
+                <button onclick="copyToClipboard()" class="btn-primary"
+                        style="background: var(--surface-hover); color: var(--text);">
+                    Copy
+                </button>
+                <button onclick="downloadText()" class="btn-primary">
+                    Download
+                </button>
+            </div>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+
+<!-- Loading Overlay -->
+<div id="loadingOverlay">
+    <div class="spinner"></div>
+    <p style="color: white; margin-top: 1rem;">Paraphrasing...</p>
+</div>
+
+<script>
+const form = document.getElementById('paraphraseForm');
+const submitBtn = document.getElementById('submitBtn');
+const overlay = document.getElementById('loadingOverlay');
+
+form.addEventListener('submit', () => {
+    submitBtn.disabled = true;
+    overlay.style.display = 'flex';
+});
+
+function copyToClipboard() {
+    navigator.clipboard.writeText(
+        document.querySelector('.output-area').innerText
+    );
+    alert('Copied to clipboard!');
+}
+
+function downloadText() {
+    const text = document.querySelector('.output-area').innerText;
+    const blob = new Blob([text], { type: 'text/plain' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'paraphrased_output.txt';
+    a.click();
+    URL.revokeObjectURL(a.href);
+}
+</script>
+
+{% endblock %}

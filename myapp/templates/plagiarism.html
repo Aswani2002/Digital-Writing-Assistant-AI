@@ -1,0 +1,346 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Plagiarism Checker{% endblock %}
+
+{% block content %}
+<br><br>
+
+<style>
+/* ===============================
+   LAYOUT
+   =============================== */
+
+.paraphrase-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+}
+
+.card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+}
+
+label {
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: #111827;
+}
+
+/* ===============================
+   INPUT
+   =============================== */
+
+textarea {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid #d1d5db;
+    background: #ffffff;
+    color: #111827;
+    font-size: 14px;
+    min-height: 260px;
+    resize: none;
+}
+
+/* ===============================
+   BUTTONS
+   =============================== */
+
+.btn-primary {
+    padding: 14px;
+    border-radius: 12px;
+    background: #245f5b;
+    color: #ffffff;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.btn-primary:hover {
+    background: #1e4f4b;
+}
+
+/* ===============================
+   FILE INFO
+   =============================== */
+
+.file-info {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+/* ===============================
+   OUTPUT
+   =============================== */
+
+.output-area {
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid #d1d5db;
+    background: #f9fafb;
+    color: #111827;
+}
+
+/* Remove admin skeletons */
+.output-area::before,
+.output-area::after,
+.output-area *::before,
+.output-area *::after {
+    content: none !important;
+    display: none !important;
+}
+
+.output-area,
+.output-area * {
+    background-image: none !important;
+    animation: none !important;
+}
+
+.output-area p:empty {
+    display: none !important;
+}
+
+.placeholder {
+    color: #9ca3af;
+    font-style: italic;
+}
+
+/* ===============================
+   LOADING OVERLAY
+   =============================== */
+
+#loadingOverlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 3000;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+
+.spinner {
+    width: 50px;
+    height: 50px;
+    border: 5px solid #f3f3f3;
+    border-top: 5px solid #245f5b;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* =========================================
+   FORCE REMOVE DASHBOARD SKELETON / SHADING
+   ========================================= */
+
+/* Kill pseudo elements on result cards */
+.card::before,
+.card::after,
+.output-area::before,
+.output-area::after,
+.output-area *::before,
+.output-area *::after {
+    content: none !important;
+    display: none !important;
+}
+
+/* Remove skeleton backgrounds & animations */
+.card,
+.output-area,
+.output-area *,
+.placeholder {
+    background-image: none !important;
+    animation: none !important;
+    box-shadow: none !important;
+}
+
+/* Prevent empty blocks from rendering bars */
+.output-area div:empty,
+.output-area p:empty {
+    display: none !important;
+}
+
+/* Explicitly set clean background */
+.output-area {
+    background-color: #f9fafb !important;
+}
+
+</style>
+<br>
+<br>
+<div class="page-wrapper">
+
+    <!-- Header -->
+    <div style="text-align:center; margin-bottom:2rem;">
+        <h2>Plagiarism Checker</h2>
+        <p>Paste your text or upload a file to check for plagiarism.</p>
+    </div>
+
+    <div class="paraphrase-grid">
+
+        <!-- INPUT CARD -->
+        <div class="card">
+            <form method="POST" enctype="multipart/form-data" id="plagiarismForm">
+                {% csrf_token %}
+
+                <label for="user_text">Input Text</label>
+                <textarea
+                    name="user_text"
+                    id="user_text"
+                    placeholder="Paste or type your text here..."
+                    oninput="countWords()"
+                >{{ input_text }}</textarea>
+
+                <div style="display:flex; gap:1rem; margin-top:1rem;">
+                    <button type="button" class="btn-primary" onclick="pasteFromClipboard()">
+                        📋 Paste text
+                    </button>
+
+                    <label class="btn-primary" style="cursor:pointer;">
+                        📁 Upload file
+                        <input
+                            type="file"
+                            name="file_upload"
+                            id="file_upload"
+                            hidden
+                            onchange="handleFileUpload()"
+                        >
+                    </label>
+                </div>
+
+                <div id="fileInfo" style="display:none;"></div>
+
+                <p class="word-count" style="margin-top:0.75rem; color:#6b7280;">
+                    {{ word_count }} / 25000 words
+                </p>
+
+                <button type="submit" class="btn-primary" id="scanBtn" style="margin-top:1rem;">
+                    Scan for plagiarism
+                </button>
+            </form>
+        </div>
+
+        <!-- OUTPUT CARD -->
+        <div class="card">
+            <label>Plagiarism Result</label>
+
+            <div class="output-area">
+                {% if result is not None %}
+                    <p>
+                        <strong>Plagiarism Score:</strong>
+                        <span
+                            {% if result < 20 %}
+                                style="color:#16a34a;"
+                            {% elif result < 60 %}
+                                style="color:#d97706;"
+                            {% else %}
+                                style="color:#dc2626;"
+                            {% endif %}
+                        >
+                            {{ result }}%
+                        </span>
+                    </p>
+
+                    <p>
+                        {% if result < 20 %}
+                            Low plagiarism detected. Your content is mostly original.
+                        {% elif result < 60 %}
+                            Moderate plagiarism detected. Minor revisions may be needed.
+                        {% else %}
+                            High plagiarism detected. Significant rewriting is recommended.
+                        {% endif %}
+                    </p>
+                {% else %}
+                    <div class="placeholder">
+                        No result yet. Submit content to scan for plagiarism.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Loading Overlay -->
+<div id="loadingOverlay">
+    <div class="spinner"></div>
+    <p style="color:white; margin-top:1rem;">Scanning for plagiarism…</p>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function countWords() {
+    const text = document.getElementById('user_text').value.trim();
+    const words = text ? text.split(/\s+/).filter(Boolean) : [];
+    document.querySelector('.word-count').innerText =
+        words.length + " / 25000 words";
+}
+
+function pasteFromClipboard() {
+    navigator.clipboard.readText().then(text => {
+        document.getElementById('user_text').value = text;
+        countWords();
+    });
+}
+
+function handleFileUpload() {
+    const input = document.getElementById('file_upload');
+    const fileInfo = document.getElementById('fileInfo');
+    const textarea = document.getElementById('user_text');
+
+    if (!input.files.length) return;
+
+    const file = input.files[0];
+
+    fileInfo.innerHTML = `
+        <div class="file-info">
+            📄 <span>${file.name}</span>
+        </div>
+    `;
+    fileInfo.style.display = 'block';
+
+    if (file.type === "text/plain") {
+        const reader = new FileReader();
+        reader.onload = e => {
+            textarea.value = e.target.result;
+            countWords();
+        };
+        reader.readAsText(file);
+    } else {
+        textarea.value = "";
+        textarea.placeholder =
+            "Preview not available for this file type. Content will be processed after scanning.";
+    }
+}
+
+document.getElementById('plagiarismForm').addEventListener('submit', () => {
+    document.getElementById('scanBtn').disabled = true;
+    document.getElementById('loadingOverlay').style.display = 'flex';
+});
+</script>
+{% endblock %}

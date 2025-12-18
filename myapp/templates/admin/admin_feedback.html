@@ -1,0 +1,31 @@
+{% extends "admin/admin_base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <h2>All Feedback</h2>
+
+    <table class="table table-bordered mt-3">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Message</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for fb in feedbacks %}
+            <tr>
+                <td>{{ fb.name }}</td>
+                <td>{{ fb.email }}</td>
+                <td>{{ fb.message }}</td>
+                <td>{{ fb.created_at }}</td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="4">No feedback submitted yet.</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

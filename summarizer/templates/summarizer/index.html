@@ -1,0 +1,310 @@
+{% extends 'base.html' %}
+{% load markdown_extras %}
+
+{% block title %}Summarizer{% endblock %}
+
+{% block content %}
+<br><br>
+
+<style>
+/* ===============================
+   LAYOUT
+   =============================== */
+
+.tool-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+}
+
+@media (max-width: 900px) {
+    .tool-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    padding: 1.5rem;
+}
+
+/* ===============================
+   FORM ELEMENTS
+   =============================== */
+
+label {
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: #111827;
+    display: block;
+}
+
+textarea,
+input,
+select {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid #d1d5db;
+    font-size: 14px;
+}
+
+textarea {
+    min-height: 220px;
+    resize: none;
+}
+
+/* ===============================
+   DIVIDERS
+   =============================== */
+
+.divider {
+    text-align: center;
+    margin: 1rem 0;
+    color: #6b7280;
+    font-weight: 600;
+}
+
+/* ===============================
+   SETTINGS GRID
+   =============================== */
+
+.settings-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+@media (max-width: 700px) {
+    .settings-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ===============================
+   BUTTONS
+   =============================== */
+
+.btn-primary {
+    margin-top: 1.25rem;
+    padding: 14px;
+    width: 100%;
+    border-radius: 12px;
+    background: #245f5b;
+    color: #ffffff;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-primary:hover {
+    background: #1e4f4b;
+}
+
+/* ===============================
+   OUTPUT
+   =============================== */
+
+.output-area {
+    padding: 16px;
+    border-radius: 12px;
+    border: 1px solid #d1d5db;
+    background: #f9fafb;
+    line-height: 1.6;
+}
+
+.placeholder {
+    color: #9ca3af;
+    font-style: italic;
+}
+
+/* ===============================
+   LOADING OVERLAY
+   =============================== */
+
+#loading-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 3000;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+
+.spinner {
+    width: 50px;
+    height: 50px;
+    border: 5px solid #f3f3f3;
+    border-top: 5px solid #245f5b;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.loading-text {
+    color: white;
+    margin-top: 1rem;
+    font-size: 1.1rem;
+}
+
+/* ===============================
+   REMOVE DASHBOARD SKELETON BARS
+   =============================== */
+
+/* Disable skeleton pseudo-elements */
+.output-area::before,
+.output-area::after,
+.output-area *::before,
+.output-area *::after,
+.card::before,
+.card::after {
+    content: none !important;
+    display: none !important;
+}
+
+/* Remove skeleton backgrounds */
+.output-area,
+.output-area div,
+.output-area p,
+.placeholder {
+    background-image: none !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+}
+
+/* Prevent fake loading bars */
+.placeholder {
+    min-height: auto !important;
+}
+
+/* Hide empty injected blocks */
+.output-area p:empty,
+.output-area div:empty {
+    display: none !important;
+}
+
+</style>
+<br>
+<br>
+
+<div class="page-wrapper">
+
+    <!-- Header -->
+    <div style="text-align:center; margin-bottom:2rem;">
+        <h2>Text Summarizer</h2>
+        <p>Paste text, upload a document, or provide a YouTube link.</p>
+    </div>
+
+    <div class="tool-grid">
+
+        <!-- INPUT CARD -->
+        <div class="card">
+            <form method="post" enctype="multipart/form-data" class="upload-form">
+                {% csrf_token %}
+
+                <label for="id_text">Paste Text</label>
+                {{ form.text }}
+
+                <div class="divider">OR</div>
+
+                <label for="id_file">Upload Document / Video / Audio</label>
+                {{ form.file }}
+
+                <div class="divider">OR</div>
+
+                <label for="{{ form.youtube_url.id_for_label }}">YouTube Video Link</label>
+                {{ form.youtube_url }}
+
+                <div class="settings-grid">
+                    <div>
+                        <label for="{{ form.summary_length.id_for_label }}">Length</label>
+                        {{ form.summary_length }}
+                    </div>
+                    <div>
+                        <label for="{{ form.summary_format.id_for_label }}">Format</label>
+                        {{ form.summary_format }}
+                    </div>
+                    <div>
+                        <label for="{{ form.summary_tone.id_for_label }}">Tone</label>
+                        {{ form.summary_tone }}
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary">
+                    Summarize
+                </button>
+            </form>
+        </div>
+
+        <!-- OUTPUT CARD -->
+        <div class="card">
+            <h3>Summary Output</h3>
+
+            <div class="output-area">
+                {% if summary %}
+                    {{ summary|markdown }}
+                {% else %}
+                    <div class="placeholder">
+                        Your summary will appear here after processing.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+
+    {% if original_text %}
+    <div class="card" style="margin-top:2rem;">
+        <h3>Original Text (Preview)</h3>
+        <div class="output-area">
+            {{ original_text|truncatechars:500 }}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if error %}
+    <div class="card" style="margin-top:2rem; border-color:#ef4444; background:#fee2e2;">
+        <h3 style="color:#b91c1c;">Error</h3>
+        <p>{{ error }}</p>
+    </div>
+    {% endif %}
+
+</div>
+
+<!-- Loading Overlay -->
+<div id="loading-overlay">
+    <div class="spinner"></div>
+    <div class="loading-text" id="loading-text">Summarizing...</div>
+</div>
+
+<script>
+document.querySelector('.upload-form').addEventListener('submit', function () {
+    const overlay = document.getElementById('loading-overlay');
+    const text = document.getElementById('loading-text');
+    const fileInput = document.getElementById('id_file');
+
+    overlay.style.display = 'flex';
+
+    if (fileInput && fileInput.files.length > 0) {
+        const name = fileInput.files[0].name.toLowerCase();
+        if (name.match(/\.(mp4|mov|avi|mp3|wav|mpeg)$/)) {
+            text.innerText = "Processing video / audio (this may take a minute)…";
+        } else {
+            text.innerText = "Extracting and summarizing document…";
+        }
+    } else {
+        text.innerText = "Summarizing text…";
+    }
+});
+</script>
+
+{% endblock %}

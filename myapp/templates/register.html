@@ -1,0 +1,121 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Zono admin template">
+    <meta name="keywords" content="admin template, dashboard template, responsive admin template">
+    <meta name="author" content="pixelstrap">
+    
+    <link rel="icon" href="{% static 'assets/images/favicon.png' %}" type="image/x-icon">
+    <title>EduTool AI </title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@200;300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,500,500i,700,700i,900&display=swap" rel="stylesheet">
+
+    <!-- CSS Files -->
+    <link rel="stylesheet" href="{% static 'assets/css/font-awesome.css' %}">
+    <link rel="stylesheet" href="{% static 'assets/css/vendors/icofont.css' %}">
+    <link rel="stylesheet" href="{% static 'assets/css/vendors/themify.css' %}">
+    <link rel="stylesheet" href="{% static 'assets/css/vendors/flag-icon.css' %}">
+    <link rel="stylesheet" href="{% static 'assets/css/vendors/feather-icon.css' %}">
+    <link rel="stylesheet" href="{% static 'assets/css/vendors/bootstrap.css' %}">
+    <link rel="stylesheet" href="{% static 'assets/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'assets/css/color-1.css' %}">
+    <link rel="stylesheet" href="{% static 'assets/css/responsive.css' %}">
+  </head>
+
+  <body>
+    <div class="container-fluid p-0"> 
+      <div class="row m-0">
+
+        <!-- Left image -->
+        <div class="col-xl-7 p-0">
+          <img class="bg-img-cover bg-center" src="{% static 'assets/images/login/1.jpg' %}" alt="login page">
+        </div>
+
+        <!-- Signup form -->
+        <div class="col-xl-5 p-0">
+          <div class="login-card login-dark login-bg">
+            <div class="login-main"> 
+
+              {% if messages %}
+                {% for message in messages %}
+                  <p style="color:red; text-align:center;">{{ message }}</p>
+                {% endfor %}
+              {% endif %}
+
+              <form class="theme-form" method="POST">
+                {% csrf_token %}
+                <h4>Create your account</h4>
+                <p>Enter your personal details to create account</p>
+
+                <div class="form-group row g-2">
+                  <div class="col-6">
+                    <input class="form-control" type="text" name="firstname" placeholder="First name" required>
+                  </div>
+                  <div class="col-6">
+                    <input class="form-control" type="text" name="lastname" placeholder="Last name" required>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <input class="form-control" type="email" name="email" placeholder="Email Address" required>
+                </div>
+
+                <div class="form-group">
+                  <input class="form-control" type="password" name="password1" placeholder="Password" required>
+                </div>
+
+                <div class="form-group">
+                  <input class="form-control" type="password" name="password2" placeholder="Confirm Password" required>
+                </div>
+
+                <div class="form-group mb-0">
+                  <div class="checkbox p-0">
+                    <input id="checkbox1" type="checkbox" required>
+                    <label class="text-muted" for="checkbox1">
+                      Agree with <a href="#">Privacy Policy</a>
+                    </label>
+                  </div>
+                  <button class="btn btn-primary btn-block w-100" type="submit">Create Account</button>
+                </div>
+
+                {% comment %} <h6 class="text-muted mt-4 or">Or signup with</h6>
+                <div class="social mt-4">
+                  <div class="btn-showcase">
+                    <a class="btn btn-light" href="https://www.linkedin.com/login" target="_blank">
+                      <i class="txt-linkedin" data-feather="linkedin"></i> LinkedIn
+                    </a>
+                    <a class="btn btn-light" href="https://twitter.com/login?lang=en" target="_blank">
+                      <i class="txt-twitter" data-feather="twitter"></i> Twitter
+                    </a>
+                    <a class="btn btn-light" href="https://www.facebook.com/" target="_blank">
+                      <i class="txt-fb" data-feather="facebook"></i> Facebook
+                    </a>
+                  </div>
+                </div> {% endcomment %}
+
+                <p class="mt-4 mb-0 text-center">
+                  Already have an account? <a href="{% url 'login' %}">Sign in</a>
+                </p>
+              </form>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- JS Files -->
+      <script src="{% static 'assets/js/jquery.min.js' %}"></script>
+      <script src="{% static 'assets/js/bootstrap/bootstrap.bundle.min.js' %}"></script>
+      <script src="{% static 'assets/js/icons/feather-icon/feather.min.js' %}"></script>
+      <script src="{% static 'assets/js/icons/feather-icon/feather-icon.js' %}"></script>
+      <script src="{% static 'assets/js/config.js' %}"></script>
+      <script src="{% static 'assets/js/script.js' %}"></script>
+    </div>
+  </body>
+</html>
